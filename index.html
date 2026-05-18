@@ -1,0 +1,833 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PM Прокачка — 14 дней</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0d0d0d;
+    --surface: #141414;
+    --surface2: #1c1c1c;
+    --border: #2a2a2a;
+    --accent: #e8ff00;
+    --accent2: #00c2ff;
+    --accent3: #ff4d6d;
+    --text: #e8e8e8;
+    --muted: #666;
+    --week1: #e8ff00;
+    --week2: #00c2ff;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'IBM Plex Sans', sans-serif;
+    min-height: 100vh;
+    padding: 0;
+  }
+
+  /* HEADER */
+  .header {
+    padding: 48px 40px 32px;
+    border-bottom: 1px solid var(--border);
+    position: relative;
+    overflow: hidden;
+  }
+  .header::before {
+    content: 'PM';
+    font-family: 'Bebas Neue', cursive;
+    font-size: 280px;
+    position: absolute;
+    right: -20px;
+    top: -60px;
+    color: var(--surface2);
+    line-height: 1;
+    pointer-events: none;
+    user-select: none;
+  }
+  .header-label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    color: var(--accent);
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    margin-bottom: 12px;
+  }
+  .header h1 {
+    font-family: 'Bebas Neue', cursive;
+    font-size: 64px;
+    line-height: 1;
+    letter-spacing: 2px;
+    color: var(--text);
+  }
+  .header h1 span { color: var(--accent); }
+
+  .header-meta {
+    margin-top: 20px;
+    display: flex;
+    gap: 32px;
+    flex-wrap: wrap;
+  }
+  .meta-item {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .meta-label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    color: var(--muted);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+  }
+  .meta-value {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 14px;
+    color: var(--text);
+    font-weight: 600;
+  }
+
+  /* PROGRESS BAR */
+  .progress-section {
+    padding: 24px 40px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 24px;
+  }
+  .progress-bar-wrap {
+    flex: 1;
+    height: 6px;
+    background: var(--surface2);
+    border-radius: 0;
+    overflow: hidden;
+  }
+  .progress-bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    transition: width 0.4s cubic-bezier(.4,0,.2,1);
+    width: 0%;
+  }
+  .progress-label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 13px;
+    color: var(--accent);
+    white-space: nowrap;
+    font-weight: 600;
+    min-width: 60px;
+    text-align: right;
+  }
+  .progress-text {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+
+  /* WEEK BLOCK */
+  .week-block {
+    padding: 0 40px 0;
+  }
+  .week-header {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 32px 0 16px;
+    border-bottom: 1px solid var(--border);
+  }
+  .week-num {
+    font-family: 'Bebas Neue', cursive;
+    font-size: 48px;
+    line-height: 1;
+  }
+  .week-1 .week-num { color: var(--week1); }
+  .week-2 .week-num { color: var(--week2); }
+  .week-title {
+    flex: 1;
+  }
+  .week-title-main {
+    font-family: 'Bebas Neue', cursive;
+    font-size: 24px;
+    letter-spacing: 1px;
+  }
+  .week-title-sub {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    color: var(--muted);
+    letter-spacing: 2px;
+    margin-top: 2px;
+  }
+  .week-progress {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  /* DAY CARD */
+  .day-card {
+    border-bottom: 1px solid var(--border);
+    transition: background 0.2s;
+  }
+  .day-card:hover { background: var(--surface); }
+
+  .day-header {
+    display: grid;
+    grid-template-columns: 64px 1fr auto;
+    align-items: center;
+    gap: 16px;
+    padding: 20px 0;
+    cursor: pointer;
+    user-select: none;
+  }
+  .day-num-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  .day-dot {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    border: 1.5px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    font-weight: 600;
+    transition: all 0.2s;
+    color: var(--muted);
+  }
+  .week-1 .day-dot { border-color: #3a3a00; }
+  .week-2 .day-dot { border-color: #00344a; }
+  .day-card.done .day-dot {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #000;
+  }
+  .week-2 .day-card.done .day-dot {
+    background: var(--accent2);
+    border-color: var(--accent2);
+    color: #000;
+  }
+  .day-date {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 9px;
+    color: var(--muted);
+    letter-spacing: 1px;
+    margin-top: 4px;
+  }
+  .day-info {}
+  .day-title {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--text);
+    margin-bottom: 4px;
+  }
+  .day-card.done .day-title {
+    color: var(--muted);
+    text-decoration: line-through;
+  }
+  .day-topic {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    color: var(--muted);
+    letter-spacing: 1px;
+  }
+  .day-toggle {
+    font-size: 10px;
+    color: var(--muted);
+    transition: transform 0.2s;
+    padding: 4px;
+  }
+  .day-card.open .day-toggle { transform: rotate(180deg); }
+
+  /* DAY BODY */
+  .day-body {
+    display: none;
+    padding: 0 0 24px 80px;
+  }
+  .day-card.open .day-body { display: block; }
+
+  .day-time {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    color: var(--accent);
+    margin-bottom: 16px;
+    letter-spacing: 1px;
+  }
+  .week-2 .day-time { color: var(--accent2); }
+
+  .tasks-list { list-style: none; }
+  .task-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    margin-bottom: 10px;
+    cursor: pointer;
+  }
+  .task-check {
+    width: 16px;
+    height: 16px;
+    border: 1.5px solid var(--border);
+    flex-shrink: 0;
+    margin-top: 2px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.15s;
+    border-radius: 2px;
+  }
+  .task-item.checked .task-check {
+    background: var(--accent);
+    border-color: var(--accent);
+  }
+  .week-2 .task-item.checked .task-check {
+    background: var(--accent2);
+    border-color: var(--accent2);
+  }
+  .task-check svg { display: none; }
+  .task-item.checked .task-check svg { display: block; }
+
+  .task-text {
+    font-size: 13px;
+    color: var(--text);
+    line-height: 1.5;
+  }
+  .task-item.checked .task-text {
+    color: var(--muted);
+    text-decoration: line-through;
+  }
+
+  .resource-block {
+    margin-top: 20px;
+    background: var(--surface2);
+    border-left: 2px solid var(--border);
+    padding: 12px 16px;
+  }
+  .resource-label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    color: var(--muted);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+  .resource-item {
+    font-size: 12px;
+    color: var(--accent2);
+    margin-bottom: 4px;
+    font-family: 'IBM Plex Mono', monospace;
+  }
+
+  .mark-done-btn {
+    margin-top: 20px;
+    padding: 8px 20px;
+    border: 1.5px solid var(--border);
+    background: transparent;
+    color: var(--muted);
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .mark-done-btn:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+  .week-2 .mark-done-btn:hover {
+    border-color: var(--accent2);
+    color: var(--accent2);
+  }
+  .day-card.done .mark-done-btn {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+  .week-2 .day-card.done .mark-done-btn {
+    border-color: var(--accent2);
+    color: var(--accent2);
+  }
+
+  /* FOOTER */
+  .footer {
+    padding: 40px;
+    border-top: 1px solid var(--border);
+    margin-top: 16px;
+  }
+  .footer-title {
+    font-family: 'Bebas Neue', cursive;
+    font-size: 20px;
+    color: var(--muted);
+    letter-spacing: 2px;
+    margin-bottom: 16px;
+  }
+  .cert-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 12px;
+  }
+  .cert-card {
+    border: 1px solid var(--border);
+    padding: 16px;
+    background: var(--surface);
+  }
+  .cert-name {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text);
+    margin-bottom: 6px;
+  }
+  .cert-desc {
+    font-size: 11px;
+    color: var(--muted);
+    line-height: 1.5;
+    font-family: 'IBM Plex Mono', monospace;
+  }
+
+  @media (max-width: 600px) {
+    .header { padding: 32px 20px 24px; }
+    .header h1 { font-size: 44px; }
+    .header::before { font-size: 160px; }
+    .progress-section { padding: 20px; }
+    .week-block { padding: 0 20px; }
+    .day-body { padding: 0 0 20px 52px; }
+    .footer { padding: 28px 20px; }
+    .header-meta { gap: 20px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-label">▸ Учебный план</div>
+  <h1>PM <span>ПРОКАЧКА</span></h1>
+  <div class="header-meta">
+    <div class="meta-item">
+      <span class="meta-label">Старт</span>
+      <span class="meta-value">18.05.2026</span>
+    </div>
+    <div class="meta-item">
+      <span class="meta-label">Финиш</span>
+      <span class="meta-value">31.05.2026</span>
+    </div>
+    <div class="meta-item">
+      <span class="meta-label">Уровень</span>
+      <span class="meta-value">С нуля</span>
+    </div>
+    <div class="meta-item">
+      <span class="meta-label">Нагрузка</span>
+      <span class="meta-value">~1.5 ч/день</span>
+    </div>
+  </div>
+</div>
+
+<div class="progress-section">
+  <span class="progress-text" id="progressText">0 / 14 дней</span>
+  <div class="progress-bar-wrap">
+    <div class="progress-bar-fill" id="progressFill"></div>
+  </div>
+  <span class="progress-label" id="progressPct">0%</span>
+</div>
+
+<div id="planContainer"></div>
+
+<div class="footer">
+  <div class="footer-title">▸ Следующий шаг после плана</div>
+  <div class="cert-grid">
+    <div class="cert-card">
+      <div class="cert-name">Google PM Certificate</div>
+      <div class="cert-desc">Лучший старт с нуля. Coursera, ~6 месяцев при нагрузке 5ч/нед. Признан в индустрии.</div>
+    </div>
+    <div class="cert-card">
+      <div class="cert-name">CAPM (PMI)</div>
+      <div class="cert-desc">Начальный сертификат PMI. Требует 23ч формального обучения + экзамен 150 вопросов.</div>
+    </div>
+    <div class="cert-card">
+      <div class="cert-name">PMP (PMI)</div>
+      <div class="cert-desc">Золотой стандарт. Требует 3 года опыта + 35ч обучения. Долгосрочная цель.</div>
+    </div>
+    <div class="cert-card">
+      <div class="cert-name">PSM I (Scrum.org)</div>
+      <div class="cert-desc">Scrum Master начального уровня. Онлайн-экзамен, без требований к опыту. Сдаётся быстро.</div>
+    </div>
+  </div>
+</div>
+
+<script>
+const plan = [
+  {
+    week: 1,
+    weekTitle: "ФУНДАМЕНТ",
+    weekSub: "18 — 24 МАЯ",
+    days: [
+      {
+        date: "18.05 ПН",
+        title: "Что такое Project Management",
+        topic: "ОСНОВЫ / ОПРЕДЕЛЕНИЯ",
+        time: "1.5 ч",
+        tasks: [
+          "Прочитать: что такое проект vs операция (отличия)",
+          "Запомнить 5 групп процессов PMI: инициация, планирование, исполнение, контроль, закрытие",
+          "Разобрать тройное ограничение: Scope / Time / Cost + Quality",
+          "Написать от руки определение проекта своими словами",
+          "Посмотреть видео: «What is Project Management» (YouTube, 10 мин)"
+        ],
+        resources: ["YouTube: Joseph Phillips — «PM in Under 5»", "PMI.org — What is PM (бесплатно)"]
+      },
+      {
+        date: "19.05 ВТ",
+        title: "Жизненный цикл проекта",
+        topic: "PROJECT LIFECYCLE",
+        time: "1.5 ч",
+        tasks: [
+          "Разобрать каждую фазу: инициация → планирование → исполнение → мониторинг → закрытие",
+          "Нарисовать схему жизненного цикла от руки",
+          "Разобрать что такое Project Charter и зачем он нужен",
+          "Понять разницу: проектный менеджер vs функциональный менеджер",
+          "Мини-упражнение: применить фазы к любому реальному проекту из своей жизни"
+        ],
+        resources: ["Google PM Certificate — Неделя 1 (Coursera, бесплатный аудит)", "PMBOK 7 — Глава 1"]
+      },
+      {
+        date: "20.05 СР",
+        title: "Waterfall методология",
+        topic: "КЛАССИЧЕСКИЙ ПОДХОД",
+        time: "1.5 ч",
+        tasks: [
+          "Понять суть Waterfall: линейный, последовательный, без возврата",
+          "Разобрать фазы: Requirements → Design → Build → Test → Deploy → Maintain",
+          "Когда Waterfall подходит, а когда нет — выписать 5 примеров",
+          "Изучить понятие «scope creep» — почему это главная угроза в Waterfall",
+          "Сравнить: Waterfall vs Agile (базово, таблица из 5 строк)"
+        ],
+        resources: ["YouTube: «Waterfall vs Agile» — Atlassian (8 мин)", "projectmanager.com — Waterfall guide"]
+      },
+      {
+        date: "21.05 ЧТ",
+        title: "Agile и Scrum",
+        topic: "ГИБКИЕ МЕТОДОЛОГИИ",
+        time: "2 ч",
+        tasks: [
+          "Прочитать Agile Manifesto (12 принципов) — agilemanifesto.org",
+          "Разобрать Scrum: роли (Product Owner, Scrum Master, Dev Team)",
+          "Понять артефакты Scrum: Product Backlog, Sprint Backlog, Increment",
+          "Разобрать церемонии: Sprint Planning, Daily Standup, Review, Retrospective",
+          "Нарисовать схему спринта от руки"
+        ],
+        resources: ["Scrum Guide 2020 — scrumguides.org (PDF, 13 стр, читается за 40 мин)", "YouTube: «Scrum in 20 min» — Axosoft"]
+      },
+      {
+        date: "22.05 ПТ",
+        title: "Планирование: Scope и WBS",
+        topic: "УПРАВЛЕНИЕ СОДЕРЖАНИЕМ",
+        time: "1.5 ч",
+        tasks: [
+          "Понять что такое Scope Statement и зачем он нужен",
+          "Разобрать WBS (Work Breakdown Structure) — иерархия задач",
+          "Построить мини-WBS для простого проекта (напр., запуск сайта)",
+          "Изучить понятие «Deliverable» vs «Milestone»",
+          "Понять что такое Scope Baseline"
+        ],
+        resources: ["YouTube: «WBS Explained» — ProjectManager.com (12 мин)", "Шаблон WBS — miro.com (бесплатно)"]
+      },
+      {
+        date: "23.05 СБ",
+        title: "Расписание: Гант и критический путь",
+        topic: "УПРАВЛЕНИЕ ВРЕМЕНЕМ",
+        time: "2 ч",
+        tasks: [
+          "Понять диаграмму Ганта: как читать, строить, использовать",
+          "Разобрать CPM (Critical Path Method) — что такое критический путь",
+          "Рассчитать критический путь для простой сети задач (3-4 задачи)",
+          "Понять Float / Slack — запас времени в задаче",
+          "Построить мини-Гант для своего воображаемого проекта в таблице"
+        ],
+        resources: ["YouTube: «Critical Path Method» — Mike Clayton (15 мин)", "Онлайн-инструмент: teamgantt.com (бесплатный пробный период)"]
+      },
+      {
+        date: "24.05 ВС",
+        title: "Управление рисками",
+        topic: "RISK MANAGEMENT",
+        time: "1.5 ч",
+        tasks: [
+          "Понять цикл управления рисками: идентификация → анализ → реагирование → мониторинг",
+          "Разобрать матрицу рисков: Probability × Impact",
+          "Изучить 4 стратегии реагирования: Avoid, Transfer, Mitigate, Accept",
+          "Составить мини-реестр рисков для учебного проекта (5 рисков)",
+          "Повторить материал недели 1 — пройтись по конспектам"
+        ],
+        resources: ["YouTube: «Risk Management Basics» — Project Management Videos (10 мин)", "Шаблон Risk Register — Google Sheets (поиск «risk register template free»)"]
+      }
+    ]
+  },
+  {
+    week: 2,
+    weekTitle: "ПРАКТИКА",
+    weekSub: "25 — 31 МАЯ",
+    days: [
+      {
+        date: "25.05 ПН",
+        title: "Стейкхолдеры и коммуникации",
+        topic: "STAKEHOLDER MANAGEMENT",
+        time: "1.5 ч",
+        tasks: [
+          "Понять кто такие стейкхолдеры и почему это важнее, чем кажется",
+          "Разобрать матрицу стейкхолдеров Power/Interest Grid",
+          "Изучить Stakeholder Register — что туда входит",
+          "Понять Communication Plan: кто, что, когда, как получает информацию",
+          "Составить список стейкхолдеров для учебного проекта"
+        ],
+        resources: ["Google PM Certificate — модуль по стейкхолдерам", "YouTube: «Stakeholder Management» — ProjectManager (10 мин)"]
+      },
+      {
+        date: "26.05 ВТ",
+        title: "Матрица RACI и командная работа",
+        topic: "ROLES & RESPONSIBILITY",
+        time: "1.5 ч",
+        tasks: [
+          "Разобрать RACI: Responsible, Accountable, Consulted, Informed",
+          "Составить RACI-матрицу для учебного проекта",
+          "Понять этапы развития команды: Forming → Storming → Norming → Performing (Tuckman)",
+          "Изучить разницу между Project Manager и Team Lead",
+          "Разобрать понятие «resource leveling» — выравнивание загрузки"
+        ],
+        resources: ["YouTube: «RACI Matrix Explained» — Adriana Girdler (12 мин)", "Шаблон RACI — Notion или Excel"]
+      },
+      {
+        date: "27.05 СР",
+        title: "Бюджет и управление стоимостью",
+        topic: "COST MANAGEMENT",
+        time: "1.5 ч",
+        tasks: [
+          "Понять как строится бюджет проекта: bottom-up vs top-down",
+          "Разобрать Cost Baseline и Management Reserve",
+          "Изучить базовые понятия EVM: PV, EV, AC (без формул пока)",
+          "Понять что такое Contingency Reserve",
+          "Упражнение: составить упрощённый бюджет воображаемого проекта"
+        ],
+        resources: ["YouTube: «Project Budget Basics» — Project Management Videos", "projectmanager.com — Cost Management guide"]
+      },
+      {
+        date: "28.05 ЧТ",
+        title: "Earned Value Management (EVM)",
+        topic: "МЕТРИКИ ПРОЕКТА",
+        time: "2 ч",
+        tasks: [
+          "Выучить формулы: SV = EV - PV, CV = EV - AC",
+          "Выучить индексы: SPI = EV/PV, CPI = EV/AC",
+          "Понять как интерпретировать: SPI < 1 = отстаём, CPI < 1 = перерасход",
+          "Разобрать прогнозирование: EAC = BAC / CPI",
+          "Решить 3-4 задачки по EVM (найти на pm-exam-simulator.com)"
+        ],
+        resources: ["YouTube: «EVM in 10 minutes» — Joseph Phillips", "pm-exam-simulator.com — бесплатные задачи"]
+      },
+      {
+        date: "29.05 ПТ",
+        title: "Kanban, Lean и другие фреймворки",
+        topic: "ДРУГИЕ МЕТОДОЛОГИИ",
+        time: "1.5 ч",
+        tasks: [
+          "Разобрать Kanban: доска, WIP limits, flow",
+          "Понять основы Lean: устранение потерь (muda), value stream",
+          "Познакомиться с SAFe (Scaled Agile) — на уровне понимания зачем",
+          "Разобрать Hybrid PM — когда смешивают Waterfall + Agile",
+          "Составить сравнительную таблицу: Scrum vs Kanban vs Waterfall"
+        ],
+        resources: ["YouTube: «Kanban vs Scrum» — Atlassian (8 мин)", "leankit.com — что такое Kanban"]
+      },
+      {
+        date: "30.05 СБ",
+        title: "Закрытие проекта и качество",
+        topic: "CLOSURE & QUALITY",
+        time: "1.5 ч",
+        tasks: [
+          "Разобрать фазу закрытия: формальная приёмка, передача, документация",
+          "Понять Lessons Learned — как проводить и документировать",
+          "Изучить Quality Management: QA vs QC, Cost of Quality",
+          "Разобрать инструменты качества: Fishbone diagram, Pareto chart",
+          "Написать Lessons Learned для воображаемого проекта (1 страница)"
+        ],
+        resources: ["YouTube: «Project Closure» — Project Management Videos", "YouTube: «Fishbone Diagram» — Creately (7 мин)"]
+      },
+      {
+        date: "31.05 ВС",
+        title: "Финальный кейс и повторение",
+        topic: "СИМУЛЯЦИЯ / ИТОГ",
+        time: "3 ч",
+        tasks: [
+          "Выбрать проект (реальный или вымышленный) и прогнать через все этапы",
+          "Написать Project Charter (1 страница)",
+          "Составить WBS, RACI-матрицу, реестр рисков",
+          "Нарисовать мини-диаграмму Ганта с критическим путём",
+          "Пройти 20 пробных вопросов CAPM на pm-exam-simulator.com",
+          "Составить личный план следующего шага: Google Certificate / CAPM / PSM I"
+        ],
+        resources: ["pm-exam-simulator.com — 20 бесплатных вопросов", "Google PM Certificate на Coursera — записаться"]
+      }
+    ]
+  }
+];
+
+function buildPlan() {
+  const container = document.getElementById('planContainer');
+  plan.forEach((week, wi) => {
+    const weekDiv = document.createElement('div');
+    weekDiv.className = `week-block week-${week.week}`;
+
+    weekDiv.innerHTML = `
+      <div class="week-header">
+        <div class="week-num">W${week.week}</div>
+        <div class="week-title">
+          <div class="week-title-main">${week.weekTitle}</div>
+          <div class="week-title-sub">${week.weekSub}</div>
+        </div>
+        <div class="week-progress" id="weekProg-${wi}">0/7</div>
+      </div>
+    `;
+
+    week.days.forEach((day, di) => {
+      const dayId = `d-${wi}-${di}`;
+      const card = document.createElement('div');
+      card.className = 'day-card';
+      card.id = dayId;
+
+      const taskItems = day.tasks.map((t, ti) => `
+        <li class="task-item" data-day="${dayId}" data-task="${ti}" onclick="toggleTask(this)">
+          <div class="task-check">
+            <svg width="10" height="8" viewBox="0 0 10 8" fill="none">
+              <path d="M1 4L3.5 6.5L9 1" stroke="#000" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+          <span class="task-text">${t}</span>
+        </li>
+      `).join('');
+
+      const resItems = day.resources.map(r => `<div class="resource-item">▸ ${r}</div>`).join('');
+
+      card.innerHTML = `
+        <div class="day-header" onclick="toggleDay('${dayId}')">
+          <div class="day-num-wrap">
+            <div class="day-dot">D${wi * 7 + di + 1}</div>
+            <div class="day-date">${day.date}</div>
+          </div>
+          <div class="day-info">
+            <div class="day-title">${day.title}</div>
+            <div class="day-topic">${day.topic}</div>
+          </div>
+          <div class="day-toggle">▼</div>
+        </div>
+        <div class="day-body">
+          <div class="day-time">⏱ ${day.time}</div>
+          <ul class="tasks-list">${taskItems}</ul>
+          <div class="resource-block">
+            <div class="resource-label">Ресурсы</div>
+            ${resItems}
+          </div>
+          <button class="mark-done-btn" onclick="markDone('${dayId}', event)">
+            ✓ ДЕНЬ ВЫПОЛНЕН
+          </button>
+        </div>
+      `;
+
+      weekDiv.appendChild(card);
+    });
+
+    container.appendChild(weekDiv);
+  });
+
+  loadState();
+  updateProgress();
+}
+
+function toggleDay(id) {
+  const card = document.getElementById(id);
+  card.classList.toggle('open');
+}
+
+function toggleTask(el) {
+  el.classList.toggle('checked');
+  saveState();
+}
+
+function markDone(id, e) {
+  e.stopPropagation();
+  const card = document.getElementById(id);
+  card.classList.toggle('done');
+  const btn = card.querySelector('.mark-done-btn');
+  if (card.classList.contains('done')) {
+    btn.textContent = '✓ ВЫПОЛНЕНО';
+  } else {
+    btn.textContent = '✓ ДЕНЬ ВЫПОЛНЕН';
+  }
+  saveState();
+  updateProgress();
+}
+
+function updateProgress() {
+  let done = 0;
+  plan.forEach((week, wi) => {
+    let weekDone = 0;
+    week.days.forEach((day, di) => {
+      const card = document.getElementById(`d-${wi}-${di}`);
+      if (card && card.classList.contains('done')) {
+        done++;
+        weekDone++;
+      }
+    });
+    const wp = document.getElementById(`weekProg-${wi}`);
+    if (wp) wp.textContent = `${weekDone}/7`;
+  });
+  const total = 14;
+  const pct = Math.round((done / total) * 100);
+  document.getElementById('progressFill').style.width = pct + '%';
+  document.getElementById('progressPct').textContent = pct + '%';
+  document.getElementById('progressText').textContent = `${done} / ${total} дней`;
+}
+
+function saveState() {
+  const state = {};
+  plan.forEach((week, wi) => {
+    week.days.forEach((day, di) => {
+      const id = `d-${wi}-${di}`;
+      const card = document.getElementById(id);
+      if (!card) return;
+      const tasks = Array.from(card.querySelectorAll('.task-item')).map(t => t.classList.contains('checked'));
+      state[id] = { done: card.classList.contains('done'), tasks };
+    });
+  });
+  try { localStorage.setItem('pm_plan_state', JSON.stringify(state)); } catch(e) {}
+}
+
+function loadState() {
+  let state;
+  try { state = JSON.parse(localStorage.getItem('pm_plan_state')); } catch(e) {}
+  if (!state) return;
+  plan.forEach((week, wi) => {
+    week.days.forEach((day, di) => {
+      const id = `d-${wi}-${di}`;
+      const s = state[id];
+      if (!s) return;
+      const card = document.getElementById(id);
+      if (!card) return;
+      if (s.done) {
+        card.classList.add('done');
+        card.querySelector('.mark-done-btn').textContent = '✓ ВЫПОЛНЕНО';
+      }
+      const taskEls = card.querySelectorAll('.task-item');
+      (s.tasks || []).forEach((checked, i) => {
+        if (checked && taskEls[i]) taskEls[i].classList.add('checked');
+      });
+    });
+  });
+}
+
+buildPlan();
+</script>
+</body>
+</html>
